@@ -51,7 +51,13 @@ class YahooFinanceSource:
         if df.index.has_duplicates:
             raise ValidationError("Duplicate timestamps")
 
-        if df.isna().any().any():
-            raise ValidationError("Missing OHLCV values")
+        price_columns = ["open", "high", "low", "close"]
+        df = df.dropna(subset=price_columns)
+
+        if df.empty:
+            raise ValidationError("No valid price observations")
+
+        if (df[price_columns] <= 0).any().any():
+            raise ValidationError("Non-positive prices")
 
         return df
