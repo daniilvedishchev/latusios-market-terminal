@@ -27,4 +27,6 @@ def market_data():
         "MSFT": make_prices(drift=0.0006, amplitude=0.04, period=6.0, base=400.0),
         "^GSPC": make_prices(drift=0.0004, amplitude=0.02, period=9.0, base=5000.0),
         "BNP.PA": make_prices(drift=0.0005, amplitude=0.03, period=7.0, base=60.0),
+        "GLE.PA": make_prices(drift=0.0007, amplitude=0.05, period=5.0, base=30.0),
+        "^FCHI": make_prices(drift=0.0003, amplitude=0.02, period=8.0, base=7500.0),
     }

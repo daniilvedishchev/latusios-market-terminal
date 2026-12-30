@@ -5,6 +5,7 @@ from dash import Dash, dcc, html
 from src.analytics.returns import simple_returns
 from src.app.callbacks import (
     backtesting_page,
+    comparison_page,
     market_page,
     performance_page,
     portfolio_page,
@@ -71,7 +72,14 @@ def test_tabs_are_complete():
     tabs = next(item for item in walk(build_layout()) if isinstance(item, dcc.Tabs))
     values = [tab.value for tab in tabs.children]
 
-    assert values == ["market", "performance", "portfolio", "risk", "backtesting"]
+    assert values == [
+        "market",
+        "comparison",
+        "performance",
+        "portfolio",
+        "risk",
+        "backtesting",
+    ]
 
 
 def test_instrument_options_have_labels():
@@ -152,6 +160,32 @@ def test_portfolio_page_rejects_mixed_currencies(market_data):
     page = portfolio_page(service, ["MSFT", "BNP"], START, END)
 
     assert "same currency" in texts(page)
+
+
+def test_default_instrument_is_not_apple():
+    dropdown = next(
+        item
+        for item in walk(build_layout())
+        if getattr(item, "id", None) == "instrument"
+    )
+
+    assert dropdown.value == "BNP"
+
+
+def test_comparison_page_renders_three_series(market_data):
+    service = MarketDataService(
+        bloomberg=FakeSource({}),
+        yahoo=FakeSource(market_data),
+        cache=MemoryCache(),
+    )
+    page = comparison_page(service, START, END)
+
+    graphs = [item for item in walk(page) if isinstance(item, dcc.Graph)]
+
+    assert len(graphs) == 1
+    assert [trace.name for trace in graphs[0].figure.data] == ["BNP", "SG", "CAC40"]
+    assert "BNP VS CAC40" in texts(page)
+    assert "SG VS CAC40" in texts(page)
 
 
 def test_callbacks_are_registered():

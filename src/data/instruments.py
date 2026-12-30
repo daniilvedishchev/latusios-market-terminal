@@ -79,5 +79,9 @@ INSTRUMENTS: dict[str, Instrument] = {
 }
 
 
+BENCHMARK = "CAC40"
+COMPARISON_INSTRUMENTS = ("BNP", "SG")
+
+
 def get_instrument(symbol: str) -> Instrument:
     return INSTRUMENTS[symbol.upper()]

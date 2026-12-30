@@ -18,8 +18,9 @@ Les trois séries sont en euros, quotidiennes, et comparées sur leurs dates com
 
 ## Fonctionnalités
 
-Le dashboard a cinq onglets :
+Le dashboard a six onglets :
 
+- **Comparison** : BNP Paribas, Société Générale et CAC 40 en base 100 sur leurs dates communes, rendement de chaque série et écart de chaque banque face à l'indice
 - **Market Overview** : prix en chandeliers, volumes, dernier cours, volatilité annuelle
 - **Performance** : rendement annualisé, Sharpe, Sortino, drawdown, rendements cumulés
 - **Portfolio** : portefeuille équipondéré de plusieurs instruments, corrélations
@@ -107,8 +108,8 @@ scripts/run.sh   lancement avec Gunicorn
 
 ## Limites connues
 
-- Le dashboard affiche encore AAPL par défaut et un seul instrument à la fois sur l'onglet Market Overview. Le graphique comparatif des trois séries en base 100 reste à ajouter.
-- La période par défaut est de deux ans, alors que le cadrage vise un an. Elle se change dans le sélecteur de dates.
+- Les rendements sont calculés sur les clôtures non ajustées des dividendes, ce qui sous-estime un peu la performance des banques.
+- Le backtesting de la VaR demande plus de 250 rendements. Avec la période par défaut d'un an, il peut demander de choisir une période plus longue.
 - Les instruments de devises différentes ne peuvent pas être combinés dans le portefeuille (pas de conversion de change).
 - Si Yahoo Finance ne répond pas et que le cache est vide, le dashboard affiche un message d'erreur.
 
