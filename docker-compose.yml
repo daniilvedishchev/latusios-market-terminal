@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: latusios-market-terminal
+    ports:
+      - "8050:8050"
+    restart: unless-stopped
+    volumes:
+      - cache:/app/data/cache
+
+volumes:
+  cache:
