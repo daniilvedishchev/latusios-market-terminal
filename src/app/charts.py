@@ -191,3 +191,31 @@ def backtest_chart(result: pd.DataFrame) -> go.Figure:
     fig.update_yaxes(tickformat=".1%")
 
     return style_figure(fig, "Rolling VaR backtesting")
+
+
+def comparison_chart(
+    rebased: pd.DataFrame,
+    benchmark: str,
+) -> go.Figure:
+    fig = go.Figure()
+    colors = [POSITIVE, ACCENT, NEGATIVE]
+
+    for i, column in enumerate(rebased.columns):
+        is_benchmark = column == benchmark
+        fig.add_trace(
+            go.Scatter(
+                x=rebased.index,
+                y=rebased[column],
+                mode="lines",
+                name=column,
+                line={
+                    "color": TEXT if is_benchmark else colors[i % len(colors)],
+                    "width": 2.4 if is_benchmark else 1.8,
+                    "dash": "dash" if is_benchmark else "solid",
+                },
+            )
+        )
+
+    fig.add_hline(y=100, line_color=GRID, line_dash="dot")
+
+    return style_figure(fig, "Instruments vs benchmark | Base 100")

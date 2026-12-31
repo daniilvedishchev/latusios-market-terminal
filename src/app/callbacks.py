@@ -5,6 +5,12 @@ import numpy as np
 import pandas as pd
 from dash import Input, Output, dcc, html
 
+from src.analytics.comparison import (
+    align_closes,
+    base_100,
+    relative_performance,
+    total_returns,
+)
 from src.analytics.performance import (
     drawdown,
     max_drawdown,
@@ -28,6 +34,7 @@ from src.analytics.volatility import (
 from src.app.charts import (
     backtest_chart,
     candlestick_chart,
+    comparison_chart,
     correlation_chart,
     distribution_chart,
     line_chart,
@@ -35,7 +42,7 @@ from src.app.charts import (
     volume_chart,
 )
 from src.app.layout import metric_card
-from src.data.instruments import get_instrument
+from src.data.instruments import BENCHMARK, COMPARISON_INSTRUMENTS, get_instrument
 from src.data.service import MarketDataService
 from src.risk.backtesting import (
     christoffersen_test,
@@ -302,6 +309,44 @@ def portfolio_page(service, symbols, start, end):
     )
 
 
+def comparison_page(service, start, end):
+    symbols = [*COMPARISON_INSTRUMENTS, BENCHMARK]
+
+    closes = align_closes(
+        {symbol: service.history(symbol, start, end)["close"] for symbol in symbols}
+    )
+
+    rebased = base_100(closes)
+    returns = total_returns(closes)
+    gaps = relative_performance(returns, BENCHMARK)
+
+    first = closes.index[0]
+    last = closes.index[-1]
+
+    return html.Div(
+        [
+            cards(
+                *[
+                    metric_card(f"{symbol} RETURN", percentage(returns[symbol]))
+                    for symbol in symbols
+                ],
+                *[
+                    metric_card(
+                        f"{symbol} VS {BENCHMARK}",
+                        f"{gaps[symbol] * 100:+.2f} pts",
+                    )
+                    for symbol in COMPARISON_INSTRUMENTS
+                ],
+            ),
+            notice(
+                f"Period: {first:%Y-%m-%d} to {last:%Y-%m-%d} | Daily closes | "
+                f"{len(closes)} common trading dates | Base 100 on the first common date"
+            ),
+            graph(comparison_chart(rebased, BENCHMARK)),
+        ]
+    )
+
+
 def register_callbacks(app):
     service = MarketDataService()
 
@@ -342,6 +387,13 @@ def register_callbacks(app):
             if tab == "portfolio":
                 content = portfolio_page(service, portfolio_assets, start, end)
                 return content, "Portfolio analytics"
+
+            if tab == "comparison":
+                content = comparison_page(service, start, end)
+                return (
+                    content,
+                    f"Comparison | {' / '.join(COMPARISON_INSTRUMENTS)} vs {BENCHMARK}",
+                )
 
             instrument = get_instrument(symbol)
             periods = 365 if instrument.asset_class == "Crypto" else 252

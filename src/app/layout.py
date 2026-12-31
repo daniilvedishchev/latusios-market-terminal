@@ -56,7 +56,7 @@ def build_layout():
                             dcc.Dropdown(
                                 id="instrument",
                                 options=instrument_options(),
-                                value="AAPL",
+                                value="BNP",
                                 clearable=False,
                             ),
                         ],
@@ -67,7 +67,7 @@ def build_layout():
                             html.Label("ANALYSIS PERIOD"),
                             dcc.DatePickerRange(
                                 id="date-range",
-                                start_date=today - timedelta(days=730),
+                                start_date=today - timedelta(days=365),
                                 end_date=today,
                                 max_date_allowed=today,
                                 display_format="YYYY-MM-DD",
@@ -104,6 +104,10 @@ def build_layout():
                         value="market",
                     ),
                     dcc.Tab(
+                        label="Comparison",
+                        value="comparison",
+                    ),
+                    dcc.Tab(
                         label="Performance",
                         value="performance",
                     ),
@@ -127,7 +131,7 @@ def build_layout():
                     dcc.Dropdown(
                         id="portfolio-assets",
                         options=instrument_options(),
-                        value=["AAPL", "MSFT"],
+                        value=["BNP", "SG"],
                         multi=True,
                     ),
                 ],
